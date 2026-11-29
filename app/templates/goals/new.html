@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}New Goal | GrowVest 360{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 640px;">
+  <a href="{{ url_for('goals.index') }}" class="gv-link small">&larr; All goals</a>
+  <div class="gv-card mt-2">
+    <h2>Create a goal</h2>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.title) }}
+      <div class="row">
+        <div class="col-md-6">{{ field(form.category) }}</div>
+        <div class="col-md-6">{{ field(form.deadline) }}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">{{ field(form.target_amount) }}</div>
+        <div class="col-md-6">{{ field(form.starting_amount) }}</div>
+      </div>
+      {{ form.submit(class="btn btn-gv") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

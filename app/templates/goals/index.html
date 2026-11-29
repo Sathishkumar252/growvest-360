@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import inr %}
+{% block title %}Goals | GrowVest 360{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="m-0">Financial Goals</h2>
+    <a href="{{ url_for('goals.new') }}" class="btn btn-gv btn-sm">+ New Goal</a>
+  </div>
+
+  {% if items %}
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="gv-stat"><div class="label">Goals</div><div class="value">{{ items|length }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="gv-stat"><div class="label">Completed</div><div class="value pos">{{ completed }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="gv-stat"><div class="label">Total target</div><div class="value">{{ inr(total_target) }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="gv-stat"><div class="label">Total saved</div><div class="value">{{ inr(total_saved) }}</div></div></div>
+  </div>
+
+  <div class="row g-3">
+    {% for g, s in items %}
+    <div class="col-md-6">
+      <a class="gv-tile" href="{{ url_for('goals.detail', goal_id=g.id) }}">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+          <h4 class="m-0">{{ g.title }}</h4>
+          <span class="badge bg-{{ s.badge }}{{ ' text-dark' if s.badge in ['info', 'warning'] else '' }}">{{ s.label }}</span>
+        </div>
+        <div class="small text-secondary mb-2">{{ labels.get(g.category, g.category) }} &middot; Deadline {{ g.deadline.strftime('%d %b %Y') }}</div>
+        <div class="progress gv-progress mb-2" style="height:10px"><div class="progress-bar" style="width: {{ s.progress_pct }}%"></div></div>
+        <div class="d-flex justify-content-between small">
+          <span>{{ inr(s.saved) }} of {{ inr(s.target) }}</span>
+          <span><strong>{{ s.progress_pct }}%</strong></span>
+        </div>
+        {% if s.status in ['on_track', 'behind'] %}
+        <div class="small text-secondary mt-1">Needs about {{ inr(s.monthly_needed) }} per month</div>
+        {% endif %}
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="gv-card text-center">
+    <p class="text-secondary">No goals yet. Start with something like an emergency fund, a bike or higher education.</p>
+    <a href="{{ url_for('goals.new') }}" class="btn btn-gv">Create your first goal</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

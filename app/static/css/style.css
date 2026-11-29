@@ -45,3 +45,5 @@ body { background: var(--navy); color: var(--text); font-family: 'Segoe UI', sys
 .gv-risk-low { background: #22c55e; }
 .gv-risk-high { background: #f87171; }
 .gv-risk-medium-to-high { background: #f59e0b; }
+.gv-progress { background: #233554; }
+.gv-progress .progress-bar { background: var(--green); }

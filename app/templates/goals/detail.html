@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, inr %}
+{% block title %}{{ goal.title }} | GrowVest 360{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <a href="{{ url_for('goals.index') }}" class="gv-link small">&larr; All goals</a>
+  <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mb-1">
+    <h2 class="m-0">{{ goal.title }}</h2>
+    <span class="badge bg-{{ snap.badge }}{{ ' text-dark' if snap.badge in ['info', 'warning'] else '' }}">{{ snap.label }}</span>
+  </div>
+  <div class="text-secondary mb-3">{{ category }} &middot; Deadline {{ goal.deadline.strftime('%d %b %Y') }}
+    {% if snap.status != 'completed' and snap.days_left >= 0 %}&middot; {{ snap.days_left }} days left{% endif %}</div>
+
+  <div class="gv-card mb-3">
+    <div class="progress gv-progress mb-2" style="height:16px"><div class="progress-bar" style="width: {{ snap.progress_pct }}%"></div></div>
+    <div class="d-flex justify-content-between"><span>{{ inr(snap.saved) }} saved</span><strong>{{ snap.progress_pct }}%</strong><span>Target {{ inr(snap.target) }}</span></div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="gv-stat"><div class="label">Still needed</div><div class="value">{{ inr(snap.remaining) }}</div></div></div>
+    <div class="col-md-4"><div class="gv-stat"><div class="label">Needed per month</div>
+      <div class="value">{% if snap.status in ['on_track', 'behind'] %}{{ inr(snap.monthly_needed) }}{% else %}-{% endif %}</div>
+      <div class="small text-secondary">Simple estimate. Interest or returns are not included.</div></div></div>
+    <div class="col-md-4"><div class="gv-stat"><div class="label">Months left</div><div class="value">{{ snap.months_left if snap.status != 'overdue' else '-' }}</div></div></div>
+  </div>
+
+  {% if snap.status == 'overdue' %}
+  <div class="alert alert-danger">The deadline has passed and the target is not reached yet. You can keep adding money, or delete this goal and create a new one with a new deadline.</div>
+  {% elif snap.status == 'behind' %}
+  <div class="alert alert-warning">You are behind a simple straight-line pace for this deadline. Adding about {{ inr(snap.monthly_needed) }} per month would reach the target on time.</div>
+  {% elif snap.status == 'completed' %}
+  <div class="alert alert-success">Goal reached. Well done!</div>
+  {% endif %}
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <div class="gv-card h-100">
+        <h4>Add money</h4>
+        <form method="post" action="{{ url_for('goals.add_money', goal_id=goal.id) }}" novalidate>
+          {{ deposit_form.hidden_tag() }}
+          {{ field(deposit_form.deposit_amount) }}
+          {{ field(deposit_form.deposit_note) }}
+          {{ deposit_form.deposit_submit(class="btn btn-gv btn-sm") }}
+        </form>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="gv-card h-100">
+        <h4>Take money out</h4>
+        <form method="post" action="{{ url_for('goals.withdraw_money', goal_id=goal.id) }}" novalidate>
+          {{ withdraw_form.hidden_tag() }}
+          {{ field(withdraw_form.withdraw_amount) }}
+          {{ field(withdraw_form.withdraw_note) }}
+          {{ withdraw_form.withdraw_submit(class="btn btn-outline-gv btn-sm") }}
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="gv-card mb-3">
+    <h4>History</h4>
+    <div class="table-responsive">
+      <table class="table gv-table align-middle mb-0">
+        <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th></tr></thead>
+        <tbody>
+          {% for t in history %}
+          <tr>
+            <td>{{ t.date.strftime('%d %b %Y') }}</td>
+            <td>{{ 'Added' if t.type == 'deposit' else 'Taken out' }}</td>
+            <td class="{{ 'text-success' if t.type == 'deposit' else 'text-danger' }}">{{ '+' if t.type == 'deposit' else '-' }}{{ inr(t.amount) }}</td>
+            <td class="text-secondary">{{ t.note or '' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-secondary">No transactions yet.{% if goal.starting_amount > 0 %} Starting amount: {{ inr(goal.starting_amount) }}.{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('goals.delete', goal_id=goal.id) }}" onsubmit="return confirm('Delete this goal and its history?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline-danger btn-sm" type="submit">Delete goal</button>
+  </form>
+</div>
+{% endblock %}
