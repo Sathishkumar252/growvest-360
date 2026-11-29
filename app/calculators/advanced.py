@@ -1,10 +1,11 @@
 from decimal import Decimal
-from flask import Blueprint, render_template
-from flask_login import login_required
+from flask import Blueprint, render_template, request, flash
+from flask_login import login_required, current_user
 from flask_wtf import FlaskForm
 from wtforms import DecimalField, SubmitField
 from wtforms.validators import InputRequired, NumberRange
 from ..services import investment_engine as eng
+from ..services.history import record_calculation, describe_inputs, lines_for_gold, lines_for_compare
 from .forms import amount_field, rate_field, years_field
 
 advanced_bp = Blueprint('advanced', __name__, url_prefix='/calculators')
@@ -42,6 +43,10 @@ def gold():
     if form.validate_on_submit():
         scenarios = eng.gold_scenarios(
             form.amount.data, form.annual_growth.data, form.years.data * 12)
+        if request.form.get('save') == '1':
+            record_calculation(current_user.id, 'gold', 'Gold Scenario Calculator',
+                               describe_inputs(form), lines_for_gold(scenarios))
+            flash('Saved to your history.', 'success')
     chart = None
     if scenarios:
         chart = {
@@ -67,6 +72,10 @@ def compare():
         }
         years = form.years.data
         items = eng.compare_monthly(form.monthly_amount.data, years, rates)
+        if request.form.get('save') == '1':
+            record_calculation(current_user.id, 'compare', 'Compare Investment Options',
+                               describe_inputs(form), lines_for_compare(items))
+            flash('Saved to your history.', 'success')
         chart = {
             'labels': ['Year %d' % y for y in range(1, years + 1)],
             'datasets': [{'name': i['name'], 'data': i['series']} for i in items],

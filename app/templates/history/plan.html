@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import inr %}
+{% block title %}Saved Plan | GrowVest 360{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <a href="{{ url_for('history.index') }}" class="gv-link small">&larr; History</a>
+  <h2 class="mt-2">Saved plan: {{ p.month.strftime('%B %Y') }}</h2>
+  <div class="text-secondary mb-3">Saved on {{ p.created_at|ist }}</div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="gv-stat"><div class="label">Monthly income</div><div class="value">{{ inr(p.income) }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="gv-stat"><div class="label">Expenses</div><div class="value">{{ inr(p.expenses) }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="gv-stat"><div class="label">Monthly surplus</div><div class="value pos">{{ inr(p.surplus) }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="gv-stat"><div class="label">Emergency fund then</div><div class="value">{{ inr(p.saved_emergency) }}</div><div class="small text-secondary">Target: {{ p.target_months }} months</div></div></div>
+  </div>
+
+  <div class="gv-card mb-3">
+    <h4>Split that was suggested</h4>
+    <div class="small text-secondary mb-2">Risk comfort: {{ p.risk }} &middot; Horizon: {{ p.horizon_years }} years</div>
+    <div class="table-responsive">
+      <table class="table gv-table align-middle mb-0">
+        <thead><tr><th>Where</th><th>Amount</th><th>Share</th></tr></thead>
+        <tbody>
+          {% for a in p.details.allocations %}
+          <tr><td><strong>{{ a.label }}</strong><div class="small text-secondary">{{ a.why }}</div></td><td>{{ inr(a.amount|float) }}</td><td>{{ "{:.0f}".format(a.pct|float) }}%</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if p.details.invest_split %}
+  <div class="gv-card mb-3">
+    <h4>Investing part</h4>
+    <div class="table-responsive">
+      <table class="table gv-table align-middle mb-0">
+        <thead><tr><th>Category</th><th>Amount</th><th>Share</th></tr></thead>
+        <tbody>
+          {% for s in p.details.invest_split %}
+          <tr><td><strong>{{ s.label }}</strong><div class="small text-secondary">{{ s.why }}</div></td><td>{{ inr(s.amount|float) }}</td><td>{{ s.weight }}%</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% for w in p.details.warnings %}<div class="alert alert-warning small">{{ w }}</div>{% endfor %}
+  <div class="alert alert-secondary small">This is the plan as it was saved on that date. Your income, expenses and the rules may have changed since. It is a rule-of-thumb for learning, not investment advice.</div>
+
+  <form method="post" action="{{ url_for('history.delete_plan', plan_id=p.id) }}" onsubmit="return confirm('Delete this saved plan?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline-danger btn-sm" type="submit">Delete this plan</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,6 +1,7 @@
-from flask import Blueprint, render_template, abort
-from flask_login import login_required
+from flask import Blueprint, render_template, abort, request, flash
+from flask_login import login_required, current_user
 from ..services import investment_engine as eng
+from ..services.history import record_calculation, describe_inputs, lines_for_result
 from .forms import SIPForm, FDForm, RDForm, CompoundForm
 
 calc_bp = Blueprint('calculators', __name__, url_prefix='/calculators')
@@ -89,4 +90,9 @@ def calculator(slug):
     result = None
     if form.validate_on_submit():
         result = cfg['run'](form)
+        if request.form.get('save') == '1':
+            # Result-ah client-la irundhu edukkala, server-la thirumba kanakku panni save
+            record_calculation(current_user.id, slug, cfg['title'],
+                               describe_inputs(form), lines_for_result(result))
+            flash('Saved to your history.', 'success')
     return render_template('calculators/calculator.html', cfg=cfg, slug=slug, form=form, result=result)

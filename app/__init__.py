@@ -1,3 +1,4 @@
+from datetime import timedelta
 from flask import Flask
 from config import Config
 from .extensions import db, migrate, login_manager, csrf
@@ -17,6 +18,13 @@ def create_app(config_class=Config):
     login_manager.login_view = 'auth.login'
     login_manager.login_message_category = 'warning'
 
+    @app.template_filter('ist')
+    def ist(value, fmt='%d %b %Y, %I:%M %p'):
+        """UTC time-ah Indian time-ku (IST) maathi kaattum."""
+        if value is None:
+            return ''
+        return (value + timedelta(hours=5, minutes=30)).strftime(fmt)
+
     from . import models  # noqa: F401
 
     from .main.routes import main_bp
@@ -29,6 +37,7 @@ def create_app(config_class=Config):
     from .hub.routes import hub_bp
     from .plan.routes import plan_bp
     from .goals.routes import goals_bp
+    from .history.routes import history_bp
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -39,5 +48,6 @@ def create_app(config_class=Config):
     app.register_blueprint(hub_bp)
     app.register_blueprint(plan_bp)
     app.register_blueprint(goals_bp)
+    app.register_blueprint(history_bp)
 
     return app

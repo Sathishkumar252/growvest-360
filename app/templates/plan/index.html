@@ -117,6 +117,12 @@
       {% endif %}
     </div>
 
+        <form method="post" action="{{ url_for('plan.save') }}" class="mb-3">
+      {{ save_form.hidden_tag() }}
+      <input type="hidden" name="month" value="{{ month_value }}">
+      <input type="hidden" name="saved" value="{{ plan.saved }}">
+      <button class="btn btn-gv btn-sm" type="submit">Save this plan to History</button>
+    </form>
     <div class="alert alert-secondary small">This is a rule-of-thumb starting point for learning, not personal investment advice. Market-linked returns are not guaranteed. Your own situation, goals and a qualified adviser matter more than any rule.</div>
 
     <script id="plan-data" type="application/json">{{ chart|tojson }}</script>

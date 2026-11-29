@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import inr %}
+{% block title %}History | GrowVest 360{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2>My History</h2>
+  <p class="text-secondary">Your saved budget plans and calculations. Only you can see them. The latest 50 of each are shown.</p>
+
+  <div class="gv-card mb-3">
+    <h4>Saved plans</h4>
+    <div class="table-responsive">
+      <table class="table gv-table align-middle mb-0">
+        <thead><tr><th>Saved on</th><th>Month</th><th>Surplus</th><th>Emergency</th><th>Investing</th><th>Wants</th><th></th></tr></thead>
+        <tbody>
+          {% for p in plans %}
+          <tr>
+            <td>{{ p.created_at|ist }}</td>
+            <td>{{ p.month.strftime('%b %Y') }}</td>
+            <td>{{ inr(p.surplus) }}</td>
+            <td>{{ inr(p.emergency_amount) }}</td>
+            <td>{{ inr(p.invest_amount) }}</td>
+            <td>{{ inr(p.buffer_amount) }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-gv" href="{{ url_for('history.plan_detail', plan_id=p.id) }}">View</a>
+              <form method="post" action="{{ url_for('history.delete_plan', plan_id=p.id) }}" class="d-inline" onsubmit="return confirm('Delete this saved plan?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-secondary">No saved plans yet. Open the <a href="{{ url_for('plan.index') }}">Plan</a> page and press <strong>Save this plan to History</strong>.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="gv-card">
+    <h4>Saved calculations</h4>
+    <div class="table-responsive">
+      <table class="table gv-table align-middle mb-0">
+        <thead><tr><th>Saved on</th><th>Calculator</th><th>Inputs</th><th>Result</th><th></th></tr></thead>
+        <tbody>
+          {% for c in calculations %}
+          <tr>
+            <td class="text-nowrap">{{ c.created_at|ist }}</td>
+            <td>{{ c.title }}</td>
+            <td class="small text-secondary">{% for label, value in c.inputs %}{{ label }}: {{ value }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+            <td class="small">{% for line in c.result.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+            <td class="text-end">
+              <form method="post" action="{{ url_for('history.delete_calculation', item_id=c.id) }}" class="m-0" onsubmit="return confirm('Delete this calculation?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-secondary">No saved calculations yet. Use <strong>Calculate and save</strong> on any <a href="{{ url_for('calculators.index') }}">calculator</a>.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="form-text mt-2">All values are estimates based on the rates you entered. They are not guaranteed.</div>
+  </div>
+</div>
+{% endblock %}
