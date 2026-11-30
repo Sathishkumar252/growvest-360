@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}Forgot password | GrowVest 360{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="gv-card">
+    <h2>Forgot your password?</h2>
+    <p class="text-secondary">Enter the email you registered with. If it matches an account, we will send a reset link that works for 30 minutes.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.email) }}
+      {{ form.submit(class="btn btn-gv w-100") }}
+    </form>
+    <p class="auth-alt"><a href="{{ url_for('auth.login') }}">Back to login</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -13,3 +13,12 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
     GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY')
+
+    # Password reset email (optional). Illa na reset link terminal-la print aagum (debug mode mattum).
+    MAIL_SERVER = os.environ.get('MAIL_SERVER')
+    MAIL_PORT = int(os.environ.get('MAIL_PORT') or 587)
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
+    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+    MAIL_FROM = os.environ.get('MAIL_FROM')
+    # Deploy panna aprm: https://unga-site.com (reset link-ku, Host header-ah nambaama)
+    APP_BASE_URL = os.environ.get('APP_BASE_URL')
