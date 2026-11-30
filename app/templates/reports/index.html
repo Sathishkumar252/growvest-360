@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import inr %}
+{% block title %}Reports {{ r.year }} | GrowVest 360{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="m-0">Report {{ r.year }}</h2>
+    <div class="d-flex gap-2 no-print">
+      <a class="btn btn-outline-gv btn-sm" href="{{ url_for('reports.index', year=r.year - 1) }}">&larr; {{ r.year - 1 }}</a>
+      <a class="btn btn-outline-gv btn-sm" href="{{ url_for('reports.index', year=r.year + 1) }}">{{ r.year + 1 }} &rarr;</a>
+      <button class="btn btn-gv btn-sm" type="button" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  {% if not has_income %}
+  <div class="alert alert-warning no-print">No income added yet. Add it in the <a href="{{ url_for('salary.index') }}">Salary Analyzer</a> so savings can be calculated.</div>
+  {% endif %}
+
+  {% if r.months_with_data == 0 %}
+    <div class="gv-card text-secondary">No expenses recorded for {{ r.year }}. Add them month by month in the <a href="{{ url_for('salary.index') }}">Salary Analyzer</a> and the report will fill in.</div>
+  {% else %}
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg"><div class="gv-stat"><div class="label">Months with data</div><div class="value">{{ r.months_with_data }}</div></div></div>
+    <div class="col-6 col-lg"><div class="gv-stat"><div class="label">Total expenses</div><div class="value">{{ inr(r.total_expenses) }}</div></div></div>
+    <div class="col-6 col-lg"><div class="gv-stat"><div class="label">Average per month</div><div class="value">{{ inr(r.avg_expenses) }}</div></div></div>
+    <div class="col-6 col-lg"><div class="gv-stat"><div class="label">Total saved</div><div class="value {{ 'neg' if r.total_saved < 0 else 'pos' }}">{{ inr(r.total_saved) }}</div></div></div>
+    <div class="col-12 col-lg"><div class="gv-stat"><div class="label">Average savings rate</div>
+      <div class="value {{ 'neg' if r.avg_savings_rate is not none and r.avg_savings_rate < 0 else 'pos' }}">{% if r.avg_savings_rate is not none %}{{ "{:.2f}".format(r.avg_savings_rate) }}%{% else %}-{% endif %}</div></div></div>
+  </div>
+
+  <div class="gv-card mb-3">
+    <h4>Month by month</h4>
+    <div class="table-responsive">
+      <table class="table gv-table align-middle mb-0">
+        <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Remaining</th><th>Savings rate</th></tr></thead>
+        <tbody>
+          {% for row in r.rows %}
+          <tr>
+            <td>{{ row.month.strftime('%B') }}</td>
+            {% if row.has_data %}
+              <td>{{ inr(row.income) }}</td>
+              <td>{{ inr(row.expenses) }}</td>
+              <td class="{{ 'text-danger' if row.remaining < 0 else '' }}">{{ inr(row.remaining) }}</td>
+              <td>{% if row.savings_rate is not none %}{{ "{:.2f}".format(row.savings_rate) }}%{% else %}-{% endif %}</td>
+            {% else %}
+              <td colspan="4" class="text-secondary">No data</td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if r.best_month and r.months_with_data > 1 %}
+    <div class="small text-secondary mt-2">
+      Most left over: <strong>{{ r.best_month.month.strftime('%B') }}</strong> ({{ inr(r.best_month.remaining) }}).
+      Least left over: <strong>{{ r.worst_month.month.strftime('%B') }}</strong> ({{ inr(r.worst_month.remaining) }}).
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-lg-7"><div class="gv-card h-100"><h4>Income vs expenses</h4><div class="chart-box" style="height:300px"><canvas id="yearChart"></canvas></div></div></div>
+    <div class="col-lg-5"><div class="gv-card h-100"><h4>Spending by category</h4><div class="chart-box" style="height:300px"><canvas id="catChart"></canvas></div></div></div>
+  </div>
+
+  <div class="gv-card mb-3">
+    <h4>Category totals for {{ r.year }}</h4>
+    <div class="table-responsive">
+      <table class="table gv-table align-middle mb-0">
+        <thead><tr><th>Category</th><th>Amount</th><th>Share of expenses</th></tr></thead>
+        <tbody>
+          {% for c in r.categories %}
+          <tr><td>{{ labels.get(c.key, c.key) }}</td><td>{{ inr(c.amount) }}</td><td>{{ "{:.1f}".format(c.share) }}%</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="alert alert-secondary small">
+    How to read this report: income is taken from your current income entries (the app does not store income month by month yet), so each month uses {{ inr(r.monthly_income) }} as income. Months without recorded expenses are shown as "No data" and are not counted in the averages. Figures are for learning and personal tracking only.
+  </div>
+
+  <div class="gv-card no-print">
+    <h4>Download my data (CSV)</h4>
+    <p class="text-secondary small">Your data belongs to you. These files open in Excel or Google Sheets.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-gv btn-sm" href="{{ url_for('reports.export_expenses') }}">Expenses</a>
+      <a class="btn btn-outline-gv btn-sm" href="{{ url_for('reports.export_income') }}">Income</a>
+      <a class="btn btn-outline-gv btn-sm" href="{{ url_for('reports.export_goals') }}">Goals</a>
+    </div>
+  </div>
+</div>
+
+{% if r.months_with_data > 0 %}
+<script id="report-data" type="application/json">{{ chart|tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const d = JSON.parse(document.getElementById('report-data').textContent);
+  Chart.defaults.color = '#8892b0';
+  Chart.defaults.borderColor = '#233554';
+  const rupee = v => '₹' + Number(v).toLocaleString('en-IN');
+  new Chart(document.getElementById('yearChart'), {
+    type: 'bar',
+    data: { labels: d.labels, datasets: [
+      { label: 'Expenses', data: d.expenses, backgroundColor: '#f87171', borderRadius: 6 },
+      { label: 'Income', data: d.income, type: 'line', borderColor: '#22c55e', backgroundColor: '#22c55e', pointRadius: 2, tension: 0.2 }
+    ] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + rupee(c.parsed.y) } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => rupee(v) } } } }
+  });
+  new Chart(document.getElementById('catChart'), {
+    type: 'doughnut',
+    data: { labels: d.cat_labels, datasets: [{ data: d.cat_values,
+      backgroundColor: ['#22c55e', '#38bdf8', '#a78bfa', '#f59e0b', '#f87171', '#34d399', '#fb7185', '#94a3b8'], borderColor: '#112240' }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: c => c.label + ': ' + rupee(c.parsed) } } } }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

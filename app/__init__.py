@@ -38,6 +38,7 @@ def create_app(config_class=Config):
     from .plan.routes import plan_bp
     from .goals.routes import goals_bp
     from .history.routes import history_bp
+    from .reports.routes import reports_bp
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -49,5 +50,6 @@ def create_app(config_class=Config):
     app.register_blueprint(plan_bp)
     app.register_blueprint(goals_bp)
     app.register_blueprint(history_bp)
+    app.register_blueprint(reports_bp)
 
     return app
