@@ -13,6 +13,8 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
     GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY')
+    # Model peru maarinaa .env-la GEMINI_MODEL maathunga (code maatha vendaam)
+    GEMINI_MODEL = os.environ.get('GEMINI_MODEL') or 'gemini-3.6-flash'
 
     # Password reset email (optional). Illa na reset link terminal-la print aagum (debug mode mattum).
     MAIL_SERVER = os.environ.get('MAIL_SERVER')

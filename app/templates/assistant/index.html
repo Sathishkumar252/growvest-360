@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}AI Assistant | GrowVest 360{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 820px;">
+  <h2>AI Financial Assistant</h2>
+  <p class="text-secondary">Ask in simple words how budgeting, SIP, RD, FD, PPF or gold work. The assistant explains. All numbers in GrowVest 360 are calculated by the app, not by the AI.</p>
+
+  {% if not configured %}
+  <div class="alert alert-warning">The AI assistant is not set up yet. Add <code>GEMINI_API_KEY</code> to your <code>.env</code> file and restart the server.</div>
+  {% endif %}
+
+  <div class="gv-card mb-3">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.question) }}
+      <div class="form-check mb-1">
+        {{ form.use_numbers(class="form-check-input") }}
+        {{ form.use_numbers.label(class="form-check-label") }}
+      </div>
+      <div class="form-text mb-3">
+        When ticked, your income, this month's expenses and your goal amounts are sent to Google's Gemini service with your question. Your name, email and goal names are never sent. On Google's free tier, submitted content may be used to improve Google's products and may be reviewed by people, so only tick this if you are comfortable.
+      </div>
+      {{ form.submit(class="btn btn-gv") }}
+    </form>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-warning">{{ error }}</div>
+  {% endif %}
+
+  {% if answer %}
+  <div class="gv-card mb-3">
+    <div class="small text-secondary mb-2">Your question: {{ asked }}</div>
+    <div style="white-space: pre-wrap;">{{ answer }}</div>
+  </div>
+  {% endif %}
+
+  <div class="alert alert-secondary small">
+    AI answers can be wrong or out of date. This is an educational tool and not regulated investment advice. Market-linked returns are not guaranteed. Please check important facts on official sources.
+  </div>
+</div>
+{% endblock %}
