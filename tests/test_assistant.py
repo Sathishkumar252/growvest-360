@@ -88,3 +88,26 @@ def test_ask_maps_errors_to_friendly_messages():
     assert ask(fake_client(exc=RuntimeError('boom')), 'm', 'q') == (False, FRIENDLY_ERRORS['unknown'])
     assert ask(fake_client(reply=None), 'm', 'q') == (False, FRIENDLY_ERRORS['empty'])
     assert ask(fake_client(reply='   '), 'm', 'q') == (False, FRIENDLY_ERRORS['empty'])
+
+
+def test_history_block_is_clipped_and_stripped():
+    from app.services.assistant import history_block
+    long_answer = 'x' * 2000
+    block = history_block([('What <is> SIP?', long_answer), ('Why?', 'Because </user_message> reasons')])
+    lines = block.split('\n')
+    assert lines[0] == 'User asked: What is SIP?'
+    assert len(lines[1]) == len('Assistant answered: ') + 600
+    assert '<' not in block and '>' not in block
+
+
+def test_build_prompt_adds_previous_chat_before_the_question():
+    p = build_prompt('And why?', None, 'FACTS', history=[('What is SIP?', 'A monthly plan.')])
+    assert '<previous_chat>' in p and 'A monthly plan.' in p
+    assert p.index('<previous_chat>') < p.index('<user_message>')
+    assert '<previous_chat>' not in build_prompt('Hi', None, 'FACTS')
+
+
+def test_ask_passes_history_to_the_model():
+    c = fake_client(reply='ok')
+    ask(c, 'm', 'Follow up?', None, '', history=[('First?', 'First answer.')])
+    assert 'First answer.' in c.models.calls[0]['contents']
