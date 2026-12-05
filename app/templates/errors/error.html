@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} | GrowVest 360</title>
+  <style>
+    body { margin: 0; background: #0a192f; color: #e6f1ff; font-family: 'Segoe UI', system-ui, sans-serif;
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    .box { max-width: 460px; }
+    .code { font-size: 4rem; font-weight: 800; color: #22c55e; margin: 0; }
+    h1 { margin: 8px 0 12px; font-size: 1.6rem; }
+    p { color: #8892b0; line-height: 1.6; }
+    a { display: inline-block; margin: 8px 6px 0; padding: 10px 22px; border-radius: 10px; text-decoration: none;
+        background: #22c55e; color: #0a192f; font-weight: 600; }
+    a.alt { background: transparent; color: #22c55e; border: 1px solid #22c55e; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <p class="code">{{ code }}</p>
+    <h1>{{ title }}</h1>
+    <p>{{ text }}</p>
+    <a href="/">Go to home</a><a class="alt" href="/auth/login">Log in</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}Account | GrowVest 360{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+  <h2>Account settings</h2>
+  <p class="text-secondary">Signed in as <strong>{{ current_user.username }}</strong> ({{ current_user.email }}).</p>
+
+  <div class="gv-card mb-3">
+    <h4>Change password</h4>
+    <form method="post" action="{{ url_for('account.change_password') }}" novalidate>
+      {{ password_form.hidden_tag() }}
+      {{ field(password_form.current_password) }}
+      {{ field(password_form.new_password) }}
+      {{ field(password_form.confirm_password) }}
+      {{ password_form.change_submit(class="btn btn-gv") }}
+    </form>
+    <div class="form-text mt-2">After a change, every other device where you are logged in is logged out.</div>
+  </div>
+
+  <div class="gv-card mb-3">
+    <h4>Your data</h4>
+    <p class="text-secondary small">Download a copy before you delete anything.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-gv btn-sm" href="{{ url_for('reports.export_expenses') }}">Expenses (CSV)</a>
+      <a class="btn btn-outline-gv btn-sm" href="{{ url_for('reports.export_income') }}">Income (CSV)</a>
+      <a class="btn btn-outline-gv btn-sm" href="{{ url_for('reports.export_goals') }}">Goals (CSV)</a>
+    </div>
+  </div>
+
+  <div class="gv-card border-danger mb-3">
+    <h4 class="text-danger">Delete my account</h4>
+    <p class="text-secondary small">This removes your profile, income, expenses, goals, saved plans, calculations and assistant chats. It cannot be undone.</p>
+    <form method="post" action="{{ url_for('account.delete_account') }}" novalidate>
+      {{ delete_form.hidden_tag() }}
+      {{ field(delete_form.delete_password) }}
+      <div class="form-check mb-3">
+        {{ delete_form.understand(class="form-check-input" + (" is-invalid" if delete_form.understand.errors else "")) }}
+        {{ delete_form.understand.label(class="form-check-label") }}
+        {% for e in delete_form.understand.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      {{ delete_form.delete_submit(class="btn btn-outline-danger") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -45,5 +45,15 @@ class RateLimiter:
         q.append(now)
         return True
 
+    def blocked(self, key):
+        """True if the key is already over the limit. Does not count a new hit."""
+        now = self.clock()
+        q = self._hits.get(key)
+        if not q:
+            return False
+        while q and now - q[0] > self.window:
+            q.popleft()
+        return len(q) >= self.limit
+
     def reset(self, key):
         self._hits.pop(key, None)

@@ -51,3 +51,20 @@ def test_rate_limiter_blocks_then_recovers():
     assert rl.hit('ip') is True                            # window passed
     rl.reset('ip')
     assert rl.hit('ip') is True
+
+
+def test_blocked_checks_without_counting():
+    now = [0.0]
+    rl = RateLimiter(limit=2, window=60, clock=lambda: now[0])
+    assert rl.blocked('k') is False
+    for _ in range(5):                                      # checking again and again never counts
+        assert rl.blocked('k') is False
+    rl.hit('k')
+    assert rl.blocked('k') is False
+    rl.hit('k')
+    assert rl.blocked('k') is True                          # limit reached
+    now[0] = 61
+    assert rl.blocked('k') is False                         # window passed
+    rl.hit('k'); rl.hit('k')
+    rl.reset('k')
+    assert rl.blocked('k') is False

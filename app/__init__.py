@@ -2,14 +2,18 @@ from datetime import timedelta
 from flask import Flask
 from config import Config
 from .extensions import db, migrate, login_manager, csrf
+from .hardening import init_security
 
 
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    if not app.config.get('SECRET_KEY'):
+    secret = app.config.get('SECRET_KEY')
+    if not secret:
         raise RuntimeError('SECRET_KEY missing. Add it to your .env file.')
+    if len(secret) < 32:
+        raise RuntimeError('SECRET_KEY is too short. Use at least 32 random characters.')
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -17,6 +21,7 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
     login_manager.login_message_category = 'warning'
+    init_security(app)
 
     @app.template_filter('ist')
     def ist(value, fmt='%d %b %Y, %I:%M %p'):
@@ -30,6 +35,7 @@ def create_app(config_class=Config):
     from .main.routes import main_bp
     from .auth.routes import auth_bp
     from .recovery.routes import recovery_bp
+    from .account.routes import account_bp
     from .dashboard.routes import dashboard_bp
     from .profile.routes import profile_bp
     from .salary.routes import salary_bp
@@ -44,6 +50,7 @@ def create_app(config_class=Config):
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(recovery_bp)
+    app.register_blueprint(account_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(salary_bp)

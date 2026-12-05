@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from dotenv import load_dotenv
 
 basedir = os.path.abspath(os.path.dirname(__file__))
@@ -10,8 +11,20 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
         'sqlite:///' + os.path.join(basedir, 'growvest.db')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # --- Cookies and sessions ---
+    # Production-la (HTTPS) FORCE_HTTPS=1 set pannunga. Local http-la 1 pottaa login velai seiyaadhu.
+    FORCE_HTTPS = os.environ.get('FORCE_HTTPS') == '1'
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
+    SESSION_COOKIE_SECURE = FORCE_HTTPS
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = 'Lax'
+    REMEMBER_COOKIE_SECURE = FORCE_HTTPS
+    REMEMBER_COOKIE_DURATION = timedelta(days=14)       # default 365 days romba athigam
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=2)     # 2 hours inactive-ah irundhaa auto logout
+    WTF_CSRF_TIME_LIMIT = 60 * 60 * 4                   # form token 4 hours
+
     GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY')
     # Model peru maarinaa .env-la GEMINI_MODEL maathunga (code maatha vendaam)
     GEMINI_MODEL = os.environ.get('GEMINI_MODEL') or 'gemini-3.6-flash'
