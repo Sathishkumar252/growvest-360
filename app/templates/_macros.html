@@ -8,4 +8,4 @@
 </div>
 {% endmacro %}
 
-{% macro inr(x) %}₹{{ "{:,.2f}".format(x) }}{% endmacro %}
+{% macro inr(x) %}₹{{ x|indian }}{% endmacro %}

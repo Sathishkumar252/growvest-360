@@ -54,3 +54,40 @@ body { background: var(--navy); color: var(--text); font-family: 'Segoe UI', sys
   .gv-table { --bs-table-color: #000; --bs-table-border-color: #ccc; }
   .text-secondary, .form-text { color: #444 !important; }
 }
+
+/* ---------- Day 14: navbar, landing page, dashboard polish ---------- */
+.gv-nl { color: var(--text) !important; }
+.gv-nl:hover, .gv-nl.active { color: var(--green) !important; }
+.gv-menu { background: var(--navy-2); border: 1px solid #233554; border-radius: 12px; padding: 6px; }
+.gv-menu .dropdown-item { color: var(--text); border-radius: 8px; padding: 8px 14px; background: transparent; width: 100%; text-align: left; }
+.gv-menu .dropdown-item:hover, .gv-menu .dropdown-item:focus { background: #1b3358; color: var(--green); }
+.gv-menu .dropdown-divider { border-color: #233554; }
+.navbar-toggler { border-color: #233554; }
+.gv-footer-links { margin-bottom: 8px; }
+.gv-footer-links a { color: var(--muted); text-decoration: none; margin: 0 10px; }
+.gv-footer-links a:hover { color: var(--green); }
+
+.gv-pill { display: inline-block; padding: 6px 16px; border-radius: 999px; border: 1px solid #233554; color: var(--green); font-size: .85rem; margin-bottom: 18px; }
+.hero { padding: 80px 12px 60px; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
+.gv-section { padding: 40px 12px; }
+.gv-feature { background: var(--navy-2); border: 1px solid #233554; border-radius: 16px; padding: 24px; height: 100%; }
+.gv-feature h4 { font-size: 1.15rem; font-weight: 700; margin: 10px 0 8px; }
+.gv-feature p { color: var(--muted); margin: 0; }
+.gv-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(34,197,94,.12); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 700; }
+.gv-step { width: 48px; height: 48px; border-radius: 50%; background: var(--green); color: var(--navy); font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.2rem; }
+.gv-trust ul { color: var(--muted); padding-left: 1.2rem; }
+.gv-trust li { margin-bottom: 8px; }
+
+.gv-action { display: block; background: var(--navy-2); border: 1px solid #233554; border-radius: 14px; padding: 16px; text-decoration: none; color: var(--text); height: 100%; }
+.gv-action:hover { border-color: var(--green); color: var(--text); }
+.gv-action .t { font-weight: 700; color: var(--green); }
+.gv-action .d { color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 575.98px) {
+  .container { padding-left: 14px; padding-right: 14px; }
+  .gv-card { padding: 20px; }
+  .gv-stat .value { font-size: 1.1rem; }
+  .hero { padding: 48px 8px 36px; }
+  .btn-lg.ms-2 { margin-left: 0 !important; margin-top: 10px; }
+}

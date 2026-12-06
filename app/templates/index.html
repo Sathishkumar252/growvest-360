@@ -1,12 +1,56 @@
 {% extends 'base.html' %}
+{% block title %}GrowVest 360: plan your salary, grow your wealth{% endblock %}
 {% block content %}
 <section class="hero container">
+  <span class="gv-pill">Free personal finance planner for India</span>
   <h1>Plan your salary. <span>Grow your wealth.</span></h1>
-  <p>Understand your income, manage expenses, compare SIP, gold, FD and more, with clear and honest financial planning.</p>
+  <p>Understand where your money goes, compare SIP, gold, FD and RD side by side, set goals and get clear explanations in simple words. Honest estimates, no hype.</p>
   {% if current_user.is_authenticated %}
-    <a href="{{ url_for('dashboard.index') }}" class="btn btn-gv">Go to Dashboard</a>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-gv btn-lg">Go to Dashboard</a>
   {% else %}
-    <a href="{{ url_for('auth.register') }}" class="btn btn-gv">Get Started</a>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-gv btn-lg">Get Started, it is free</a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-gv btn-lg ms-2">Log in</a>
   {% endif %}
+</section>
+
+<section class="container gv-section">
+  <h2 class="text-center mb-4">Everything in one place</h2>
+  <div class="row g-3">
+    <div class="col-md-6 col-lg-4"><div class="gv-feature"><div class="gv-icon">&#8377;</div><h4>Salary analyzer</h4><p>Add income and monthly expenses. See what is left and your savings rate instantly.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="gv-feature"><div class="gv-icon">%</div><h4>Smart calculators</h4><p>SIP, FD, RD, compound interest and gold scenarios with exact decimal maths.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="gv-feature"><div class="gv-icon">&#9878;</div><h4>Compare options</h4><p>Put the same monthly amount in four options and see risk, return type and growth side by side.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="gv-feature"><div class="gv-icon">&#9776;</div><h4>Budget plan</h4><p>A rule-based split of your surplus. Essentials and your emergency fund always come first.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="gv-feature"><div class="gv-icon">&#9873;</div><h4>Goal tracker</h4><p>Bike, car, education or emergency fund. Track progress and the monthly amount you need.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="gv-feature"><div class="gv-icon">&#10024;</div><h4>AI assistant</h4><p>Ask questions in plain English. The AI explains, the app calculates, and you choose what it can see.</p></div></div>
+  </div>
+</section>
+
+<section class="container gv-section">
+  <h2 class="text-center mb-4">How it works</h2>
+  <div class="row g-3 text-center">
+    <div class="col-md-4"><div class="gv-step">1</div><h5>Add your numbers</h5><p class="text-secondary">Income, monthly expenses and a short profile.</p></div>
+    <div class="col-md-4"><div class="gv-step">2</div><h5>See your plan</h5><p class="text-secondary">Surplus, emergency fund target and a suggested split with reasons.</p></div>
+    <div class="col-md-4"><div class="gv-step">3</div><h5>Track and learn</h5><p class="text-secondary">Set goals, compare options and ask the assistant.</p></div>
+  </div>
+</section>
+
+<section class="container gv-section">
+  <div class="gv-card gv-trust">
+    <h3>Your data stays yours</h3>
+    <ul class="mb-0">
+      <li>Passwords are stored as secure hashes. Reset links expire in 30 minutes.</li>
+      <li>You can download your data as CSV and delete your account and everything in it, any time.</li>
+      <li>The AI sees your numbers only when you tick the box. Your name and email are never sent.</li>
+      <li>Every estimate is labelled as assumed, estimated or fixed. Nothing here is a guaranteed return.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="container gv-section text-center">
+  {% if not current_user.is_authenticated %}
+  <h3>Ready to plan your money?</h3>
+  <a href="{{ url_for('auth.register') }}" class="btn btn-gv btn-lg mt-2">Create your free account</a>
+  {% endif %}
+  <p class="small text-secondary mt-4 mb-0">Educational tool, not regulated investment advice. Please check important facts on official sources.</p>
 </section>
 {% endblock %}

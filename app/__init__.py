@@ -3,6 +3,7 @@ from flask import Flask
 from config import Config
 from .extensions import db, migrate, login_manager, csrf
 from .hardening import init_security
+from .services.formatting import indian
 
 
 def create_app(config_class=Config):
@@ -22,6 +23,8 @@ def create_app(config_class=Config):
     login_manager.login_view = 'auth.login'
     login_manager.login_message_category = 'warning'
     init_security(app)
+
+    app.add_template_filter(indian, 'indian')   # ₹4,20,000.00 style
 
     @app.template_filter('ist')
     def ist(value, fmt='%d %b %Y, %I:%M %p'):

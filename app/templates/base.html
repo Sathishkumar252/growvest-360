@@ -3,34 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GrowVest 360: plan your salary, compare SIP, gold, FD and RD, track goals and learn with an AI assistant.">
+  <meta name="theme-color" content="#0a192f">
   <title>{% block title %}GrowVest 360{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a192f'/%3E%3Cpath d='M18 70 L40 46 L55 58 L82 28' fill='none' stroke='%2322c55e' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-  <nav class="navbar gv-nav">
+  {% set ep = request.endpoint or '' %}
+  <nav class="navbar navbar-expand-lg navbar-dark gv-nav">
     <div class="container">
       <a class="navbar-brand" href="{{ url_for('main.index') }}">Grow<span>Vest</span> 360</a>
-      <div class="d-flex align-items-center gap-3">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#gvNav"
+              aria-controls="gvNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="gvNav">
         {% if current_user.is_authenticated %}
-          <a class="gv-link" href="{{ url_for('dashboard.index') }}">Dashboard</a>
-          <a class="gv-link" href="{{ url_for('salary.index') }}">Salary</a>
-          <a class="gv-link" href="{{ url_for('plan.index') }}">Plan</a>
-          <a class="gv-link" href="{{ url_for('goals.index') }}">Goals</a>
-          <a class="gv-link" href="{{ url_for('history.index') }}">History</a>
-          <a class="gv-link" href="{{ url_for('reports.index') }}">Reports</a>
-          <a class="gv-link" href="{{ url_for('assistant.index') }}">Assistant</a>
-          <a class="gv-link" href="{{ url_for('account.index') }}">Account</a>
-          <a class="gv-link" href="{{ url_for('calculators.index') }}">Calculators</a>
-          <a class="gv-link" href="{{ url_for('hub.index') }}">Hub</a>
-          <a class="gv-link" href="{{ url_for('profile.index') }}">Profile</a>
-          <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="btn btn-outline-gv btn-sm" type="submit">Logout</button>
-          </form>
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link gv-nl {{ 'active' if ep.startswith('dashboard.') }}" href="{{ url_for('dashboard.index') }}">Dashboard</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link gv-nl dropdown-toggle {{ 'active' if ep.startswith(('salary.', 'plan.', 'goals.', 'reports.', 'history.')) }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Money</a>
+            <ul class="dropdown-menu gv-menu">
+              <li><a class="dropdown-item" href="{{ url_for('salary.index') }}">Salary and expenses</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('plan.index') }}">Budget plan</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('goals.index') }}">Goals</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('reports.index') }}">Reports</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('history.index') }}">History</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link gv-nl dropdown-toggle {{ 'active' if ep.startswith(('calculators.', 'advanced.', 'hub.', 'assistant.')) }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Learn</a>
+            <ul class="dropdown-menu gv-menu">
+              <li><a class="dropdown-item" href="{{ url_for('calculators.index') }}">Calculators</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('hub.index') }}">Investment Hub</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('assistant.index') }}">AI Assistant</a></li>
+            </ul>
+          </li>
+        </ul>
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item dropdown">
+            <a class="nav-link gv-nl dropdown-toggle {{ 'active' if ep.startswith(('profile.', 'account.')) }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ current_user.username }}</a>
+            <ul class="dropdown-menu dropdown-menu-end gv-menu">
+              <li><a class="dropdown-item" href="{{ url_for('profile.index') }}">Profile</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('account.index') }}">Account settings</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="dropdown-item" type="submit">Log out</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+        </ul>
         {% else %}
-          <a class="gv-link" href="{{ url_for('auth.login') }}">Login</a>
-          <a class="btn btn-gv btn-sm" href="{{ url_for('auth.register') }}">Sign Up</a>
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link gv-nl" href="{{ url_for('auth.login') }}">Login</a></li>
+          <li class="nav-item"><a class="btn btn-gv btn-sm mt-2 mt-lg-0" href="{{ url_for('auth.register') }}">Sign Up</a></li>
+        </ul>
         {% endif %}
       </div>
     </div>
@@ -41,7 +75,7 @@
       {% for category, message in messages %}
         <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
           {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
       {% endfor %}
     {% endwith %}
@@ -50,8 +84,18 @@
   <main>{% block content %}{% endblock %}</main>
 
   <footer class="gv-footer">
-    GrowVest 360 is an educational tool and does not provide regulated investment advice.
-    Market-linked returns are not guaranteed.
+    <div class="container">
+      <div class="gv-footer-links">
+        <a href="{{ url_for('main.index') }}">Home</a>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('calculators.index') }}">Calculators</a>
+        <a href="{{ url_for('hub.index') }}">Investment Hub</a>
+        <a href="{{ url_for('account.index') }}">Account</a>
+        {% endif %}
+      </div>
+      GrowVest 360 is an educational tool and does not provide regulated investment advice.
+      Market-linked returns are not guaranteed.
+    </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
