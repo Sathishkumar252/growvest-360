@@ -1,7 +1,8 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
+from flask import Blueprint, render_template, redirect, url_for, flash, current_app
 from flask_login import current_user
 from ..extensions import db
 from ..models.user import User
+from ..services.deploy import client_ip, reset_available
 from ..services.mailer import send_reset_email
 from ..services.security import RateLimiter, make_reset_token, read_reset_token
 from .forms import ForgotForm, ResetForm
@@ -37,9 +38,12 @@ def user_from_token(token):
 def forgot():
     if current_user.is_authenticated:
         return redirect(url_for('dashboard.index'))
+    if not reset_available():
+        # Email setup illaadha server (e.g. free demo host). Form kaattaama nermaiya solrom.
+        return render_template('recovery/forgot.html', form=ForgotForm(), unavailable=True)
     form = ForgotForm()
     if form.validate_on_submit():
-        if not forgot_limiter.hit(request.remote_addr or 'unknown'):
+        if not forgot_limiter.hit(client_ip()):
             flash('Too many requests. Please wait a few minutes and try again.', 'warning')
             return render_template('recovery/forgot.html', form=form), 429
         user = db.session.scalar(db.select(User).filter_by(email=form.email.data.strip().lower()))

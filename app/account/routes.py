@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash
 from flask_login import login_required, current_user, login_user, logout_user
 from ..extensions import db
 from ..services.account import delete_user_data
+from ..services.deploy import is_demo_user
 from ..services.security import RateLimiter
 from .forms import ChangePasswordForm, DeleteAccountForm
 
@@ -9,6 +10,9 @@ account_bp = Blueprint('account', __name__, url_prefix='/account')
 
 # Thappaana current-password attempts (thirudan session-oda brute force thadukka)
 password_failures = RateLimiter(limit=5, window=15 * 60)
+
+DEMO_MESSAGE = ('This is the shared demo account, so this action is switched off. '
+                'Create your own account to try it.')
 
 
 def render_page(password_form=None, delete_form=None, status=200):
@@ -28,6 +32,9 @@ def index():
 @account_bp.route('/password', methods=['POST'])
 @login_required
 def change_password():
+    if is_demo_user(current_user):
+        flash(DEMO_MESSAGE, 'warning')
+        return redirect(url_for('account.index'))
     form = ChangePasswordForm()
     key = 'user:{}'.format(current_user.id)
     if form.validate_on_submit():
@@ -52,6 +59,9 @@ def change_password():
 @account_bp.route('/delete', methods=['POST'])
 @login_required
 def delete_account():
+    if is_demo_user(current_user):
+        flash(DEMO_MESSAGE, 'warning')
+        return redirect(url_for('account.index'))
     form = DeleteAccountForm()
     key = 'user:{}'.format(current_user.id)
     if form.validate_on_submit():

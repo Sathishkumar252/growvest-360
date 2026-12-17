@@ -4,6 +4,7 @@ from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from ..extensions import db
 from ..models.user import User
+from ..services.deploy import client_ip
 from ..services.security import RateLimiter
 from .forms import RegisterForm, LoginForm
 
@@ -24,7 +25,7 @@ def register():
         return redirect(url_for('dashboard.index'))
     form = RegisterForm()
     if form.validate_on_submit():
-        if not register_limiter.hit(request.remote_addr or 'unknown'):
+        if not register_limiter.hit(client_ip()):
             flash('Too many sign-ups from this network. Please try again later.', 'warning')
             return render_template('auth/register.html', form=form), 429
         user = User(
@@ -45,7 +46,7 @@ def login():
         return redirect(url_for('dashboard.index'))
     form = LoginForm()
     if form.validate_on_submit():
-        ip = request.remote_addr or 'unknown'
+        ip = client_ip()
         email = form.email.data.strip().lower()
         pair_key, ip_key = 'pair:{}:{}'.format(ip, email), 'ip:{}'.format(ip)
 

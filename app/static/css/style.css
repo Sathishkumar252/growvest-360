@@ -91,3 +91,4 @@ body { background: var(--navy); color: var(--text); font-family: 'Segoe UI', sys
   .hero { padding: 48px 8px 36px; }
   .btn-lg.ms-2 { margin-left: 0 !important; margin-top: 10px; }
 }
+.gv-demo-banner { background: #f59e0b; color: #0a192f; text-align: center; font-size: .85rem; padding: 6px 12px; font-weight: 600; }

@@ -3,6 +3,7 @@ from flask import Flask
 from config import Config
 from .extensions import db, migrate, login_manager, csrf
 from .hardening import init_security
+from .services.deploy import reset_available
 from .services.formatting import indian
 
 
@@ -25,6 +26,14 @@ def create_app(config_class=Config):
     init_security(app)
 
     app.add_template_filter(indian, 'indian')   # ₹4,20,000.00 style
+
+    @app.context_processor
+    def deployment_flags():
+        """Templates-ku: reset email velai seiyum-aa, demo banner kaattanuma."""
+        return {
+            'reset_available': reset_available(app),
+            'demo_notice': bool(app.config.get('DEMO_NOTICE')),
+        }
 
     @app.template_filter('ist')
     def ist(value, fmt='%d %b %Y, %I:%M %p'):

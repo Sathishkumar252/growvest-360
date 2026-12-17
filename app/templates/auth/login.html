@@ -15,8 +15,10 @@
       </div>
       {{ form.submit(class="btn btn-gv w-100") }}
     </form>
+    {% if reset_available %}
+    <p class="auth-alt"><a href="{{ url_for('recovery.forgot') }}">Forgot password?</a></p>
+    {% endif %}
     <p class="auth-alt">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
-        <p class="auth-alt"><a href="{{ url_for('recovery.forgot') }}">Forgot password?</a></p>
   </div>
 </div>
 {% endblock %}

@@ -12,6 +12,9 @@
 </head>
 <body>
   {% set ep = request.endpoint or '' %}
+    {% if demo_notice %}
+  <div class="gv-demo-banner">Demo site: please use sample numbers, not your real financial details. Data may be reset at any time.</div>
+  {% endif %}
   <nav class="navbar navbar-expand-lg navbar-dark gv-nav">
     <div class="container">
       <a class="navbar-brand" href="{{ url_for('main.index') }}">Grow<span>Vest</span> 360</a>

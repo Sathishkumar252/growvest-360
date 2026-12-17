@@ -37,3 +37,11 @@ class Config:
     MAIL_FROM = os.environ.get('MAIL_FROM')
     # Deploy panna aprm: https://unga-site.com (reset link-ku, Host header-ah nambaama)
     APP_BASE_URL = os.environ.get('APP_BASE_URL')
+
+    # --- Deployment (PythonAnywhere maathiri proxy-ku pinnaadi) ---
+    # Proxy oru "X-Real-IP" header-ah set pannum-nu theriyum-bodhu mattum 1 vainga. Illa na yaarum IP-ah poi sollalaam.
+    TRUST_REAL_IP_HEADER = os.environ.get('TRUST_REAL_IP_HEADER') == '1'
+    # Public demo account (password maatha / delete panna mudiyaadhu)
+    DEMO_EMAIL = (os.environ.get('DEMO_EMAIL') or '').strip().lower() or None
+    # 1 pottaa "demo site, sample numbers mattum" banner varum
+    DEMO_NOTICE = os.environ.get('DEMO_NOTICE') == '1'
